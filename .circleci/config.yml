@@ -1,0 +1,42 @@
+version: 2.1
+
+jobs:
+  build_ios:
+    macos:
+      xcode: "26.6.0"
+    resource_class: m4pro.medium
+    steps:
+      - checkout
+      - run:
+          name: Extract StackFuse.xcframework
+          command: |
+            zip -F StackFuse.xcframework.zip --out combined.zip
+            unzip -o combined.zip
+            rm combined.zip
+      - run:
+          name: Build unsigned iOS app
+          command: |
+            xcodebuild \
+              -project StackFuse.xcodeproj \
+              -scheme StackFuse \
+              -configuration Release \
+              -sdk iphoneos \
+              -destination 'generic/platform=iOS' \
+              CODE_SIGNING_ALLOWED=NO \
+              CODE_SIGNING_REQUIRED=NO \
+              CODE_SIGN_IDENTITY="" \
+              -derivedDataPath build
+      - run:
+          name: Package unsigned IPA
+          command: |
+            mkdir -p output/Payload
+            cp -r build/Build/Products/Release-iphoneos/StackFuse.app output/Payload/
+            cd output && zip -r StackFuse-unsigned.ipa Payload
+      - store_artifacts:
+          path: output/StackFuse-unsigned.ipa
+          destination: StackFuse-unsigned.ipa
+
+workflows:
+  build:
+    jobs:
+      - build_ios
