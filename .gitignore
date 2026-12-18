@@ -1,0 +1,5 @@
+StackFuse.xcframework/
+build/
+output/
+*.ipa
+.DS_Store
